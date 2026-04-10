@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>S T ᗩ R ☽ G ᗩ Z E R</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --insta-color: #E1306C;
+      --twitter-color: #1DA1F2;
+      --fb-color: #1877F2;
+      --tg-color: #229ED9;
+      --tiktok-color: #EE1D52;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      background: #000;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ── CANVAS STARFIELD ── */
+    #starfield {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+    }
+
+    /* ── NEBULA LAYERS ── */
+    .nebula {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+    .nebula::before {
+      content: '';
+      position: absolute;
+      width: 70vw; height: 70vw;
+      top: -20%; left: -20%;
+      background: radial-gradient(ellipse, rgba(80,0,180,0.18) 0%, transparent 70%);
+      animation: nebulaDrift 22s ease-in-out infinite alternate;
+    }
+    .nebula::after {
+      content: '';
+      position: absolute;
+      width: 60vw; height: 60vw;
+      bottom: -15%; right: -15%;
+      background: radial-gradient(ellipse, rgba(0,180,200,0.13) 0%, transparent 70%);
+      animation: nebulaDrift 28s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes nebulaDrift {
+      0%   { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(4%, 5%) scale(1.08); }
+    }
+
+    /* ── SCAN LINE OVERLAY ── */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,255,255,0.012) 3px,
+        rgba(0,255,255,0.012) 4px
+      );
+      pointer-events: none;
+    }
+
+    /* ── MAIN WRAPPER ── */
+    .page-wrap {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem 1.25rem 3rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+
+    /* ── AVATAR RING ── */
+    .avatar-ring {
+      position: relative;
+      width: 110px; height: 110px;
+      margin-bottom: 1.5rem;
+      animation: fadeSlideDown 0.8s cubic-bezier(.16,1,.3,1) both;
+    }
+    .avatar-ring svg.ring {
+      position: absolute;
+      inset: -12px;
+      width: calc(100% + 24px);
+      height: calc(100% + 24px);
+      animation: spinRing 12s linear infinite;
+    }
+    @keyframes spinRing { to { transform: rotate(360deg); } }
+    .avatar-inner {
+      width: 100%; height: 100%;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0d0d1a 0%, #1a0533 100%);
+      border: 2px solid rgba(120,80,255,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.4rem;
+      color: #c8aaff;
+      box-shadow: 0 0 30px rgba(130,60,255,0.4), inset 0 0 20px rgba(80,0,180,0.3);
+    }
+
+    /* ── HEADINGS ── */
+    .hero-name {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: clamp(1.1rem, 5vw, 1.5rem);
+      letter-spacing: 0.15em;
+      color: #fff;
+      text-align: center;
+      line-height: 1.2;
+      text-shadow: 0 0 20px rgba(160,100,255,0.8), 0 0 60px rgba(100,50,200,0.4);
+      animation: fadeSlideDown 0.8s 0.1s cubic-bezier(.16,1,.3,1) both;
+    }
+    .hero-tagline {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 300;
+      font-size: 0.85rem;
+      letter-spacing: 0.35em;
+      color: rgba(160,200,255,0.65);
+      text-transform: uppercase;
+      margin-top: 0.4rem;
+      margin-bottom: 2rem;
+      animation: fadeSlideDown 0.8s 0.2s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(100,80,255,0.5), rgba(0,200,220,0.4), transparent);
+      margin-bottom: 2rem;
+      animation: fadeSlideDown 0.8s 0.25s cubic-bezier(.16,1,.3,1) both;
+    }
+
+    /* ── LINK CARDS ── */
+    .links-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.95rem 1.3rem;
+      border-radius: 14px;
+      text-decoration: none;
+      color: #e0e8ff;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+
+      /* glassmorphism */
+      background: rgba(255,255,255,0.045);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.1);
+      box-shadow: 0 4px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08);
+
+      transition: transform 0.32s cubic-bezier(.16,1,.3,1),
+                  box-shadow 0.32s ease,
+                  border-color 0.32s ease,
+                  background 0.32s ease;
+
+      opacity: 0;
+      animation: staggerIn 0.7s cubic-bezier(.16,1,.3,1) forwards;
+    }
+
+    /* stagger delays */
+    .link-card:nth-child(1) { animation-delay: 0.35s; }
+    .link-card:nth-child(2) { animation-delay: 0.48s; }
+    .link-card:nth-child(3) { animation-delay: 0.61s; }
+    .link-card:nth-child(4) { animation-delay: 0.74s; }
+    .link-card:nth-child(5) { animation-delay: 0.87s; }
+
+    @keyframes staggerIn {
+      from { opacity: 0; transform: translateY(22px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Shimmer sweep */
+    .link-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform 0.55s ease;
+    }
+    .link-card:hover::before { transform: translateX(100%); }
+
+    /* Brand glow on hover */
+    .link-card.insta:hover  { transform: scale(1.035); box-shadow: 0 0 28px rgba(225,48,108,0.55), 0 8px 30px rgba(0,0,0,0.5); border-color: rgba(225,48,108,0.5); background: rgba(225,48,108,0.1); }
+    .link-card.twitter:hover{ transform: scale(1.035); box-shadow: 0 0 28px rgba(29,161,242,0.55), 0 8px 30px rgba(0,0,0,0.5); border-color: rgba(29,161,242,0.5); background: rgba(29,161,242,0.1); }
+    .link-card.fb:hover     { transform: scale(1.035); box-shadow: 0 0 28px rgba(24,119,242,0.55), 0 8px 30px rgba(0,0,0,0.5); border-color: rgba(24,119,242,0.5); background: rgba(24,119,242,0.1); }
+    .link-card.tg:hover     { transform: scale(1.035); box-shadow: 0 0 28px rgba(34,158,217,0.55), 0 8px 30px rgba(0,0,0,0.5); border-color: rgba(34,158,217,0.5); background: rgba(34,158,217,0.1); }
+    .link-card.tiktok:hover { transform: scale(1.035); box-shadow: 0 0 28px rgba(238,29,82,0.55), 0 8px 30px rgba(0,0,0,0.5); border-color: rgba(238,29,82,0.5); background: rgba(238,29,82,0.1); }
+
+    .link-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+      transition: box-shadow 0.3s ease;
+    }
+    .link-card.insta  .link-icon { background: linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); color: #fff; }
+    .link-card.twitter .link-icon{ background: #1DA1F2; color: #fff; }
+    .link-card.fb     .link-icon { background: #1877F2; color: #fff; }
+    .link-card.tg     .link-icon { background: #229ED9; color: #fff; }
+    .link-card.tiktok .link-icon { background: linear-gradient(135deg,#010101,#69C9D0,#EE1D52); color: #fff; }
+
+    .link-info { flex: 1; }
+    .link-platform {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      color: rgba(180,200,255,0.55);
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .link-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: #e8eeff;
+      margin-top: 0.2rem;
+      letter-spacing: 0.04em;
+    }
+
+    .link-arrow {
+      font-size: 0.85rem;
+      color: rgba(160,200,255,0.35);
+      transition: color 0.3s, transform 0.3s;
+    }
+    .link-card:hover .link-arrow {
+      color: rgba(255,255,255,0.8);
+      transform: translateX(4px);
+    }
+
+    /* ── FOOTER ── */
+    .footer {
+      margin-top: 2.5rem;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.2em;
+      color: rgba(130,160,220,0.4);
+      text-align: center;
+      animation: fadeSlideDown 1s 1s cubic-bezier(.16,1,.3,1) both;
+    }
+    .moon-pulse {
+      display: inline-block;
+      animation: moonPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes moonPulse {
+      0%, 100% { opacity: 0.4; text-shadow: none; }
+      50%       { opacity: 1; text-shadow: 0 0 12px rgba(180,140,255,0.9); }
+    }
+
+    /* ── SHARED FADE ANIM ── */
+    @keyframes fadeSlideDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── HUD CORNER DECORATIONS ── */
+    .hud-corner {
+      position: fixed;
+      width: 60px; height: 60px;
+      border-color: rgba(80,120,255,0.25);
+      border-style: solid;
+      z-index: 5;
+      pointer-events: none;
+    }
+    .hud-tl { top:16px; left:16px;  border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .hud-tr { top:16px; right:16px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+    .hud-bl { bottom:16px; left:16px;  border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+    .hud-br { bottom:16px; right:16px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      position: fixed;
+      bottom: 12px; left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.25em;
+      color: rgba(80,180,255,0.35);
+      pointer-events: none;
+    }
+    .status-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #00ffcc;
+      box-shadow: 0 0 6px #00ffcc;
+      animation: blink 2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:0.3} 50%{opacity:1} }
+  </style>
+</head>
+<body>
+
+  <!-- Starfield -->
+  <canvas id="starfield"></canvas>
+
+  <!-- Nebula -->
+  <div class="nebula"></div>
+  <div class="scanlines"></div>
+
+  <!-- HUD Corners -->
+  <div class="hud-corner hud-tl"></div>
+  <div class="hud-corner hud-tr"></div>
+  <div class="hud-corner hud-bl"></div>
+  <div class="hud-corner hud-br"></div>
+
+  <!-- Main Content -->
+  <main class="page-wrap">
+
+    <!-- Avatar -->
+    <div class="avatar-ring">
+      <!-- Dashed orbit ring SVG -->
+      <svg class="ring" viewBox="0 0 134 134" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="67" cy="67" r="62" stroke="url(#ringGrad)" stroke-width="1.5" stroke-dasharray="6 4"/>
+        <!-- small orbs around -->
+        <circle cx="67" cy="5" r="4" fill="#a070ff"/>
+        <circle cx="129" cy="67" r="3" fill="#00d4ff" opacity="0.7"/>
+        <circle cx="10" cy="80" r="2.5" fill="#ff4fa0" opacity="0.6"/>
+        <defs>
+          <linearGradient id="ringGrad" x1="0" y1="0" x2="134" y2="134" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#8040ff"/>
+            <stop offset="0.5" stop-color="#00d4ff"/>
+            <stop offset="1" stop-color="#ff3080"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="avatar-inner">☽</div>
+    </div>
+
+    <!-- Name & Tagline -->
+    <h1 class="hero-name">S T ᗩ R ☽ G ᗩ Z E R</h1>
+    <p class="hero-tagline">Developer &amp; Digital Architect</p>
+
+    <div class="divider"></div>
+
+    <!-- Link Cards -->
+    <div class="links-stack">
+
+      <!-- Instagram -->
+      <a href="https://www.instagram.com/zba.ady?igsh=MWI3YXlndHl3ajN6cA==" target="_blank" rel="noopener" class="link-card insta">
+        <div class="link-icon"><i class="fa-brands fa-instagram"></i></div>
+        <div class="link-info">
+          <div class="link-platform">Social</div>
+          <div class="link-label">Instagram</div>
+        </div>
+        <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+      <!-- X / Twitter -->
+      <a href="https://x.com/Marchal89" target="_blank" rel="noopener" class="link-card twitter">
+        <div class="link-icon"><i class="fa-brands fa-x-twitter"></i></div>
+        <div class="link-info">
+          <div class="link-platform">Microblog</div>
+          <div class="link-label">X · Twitter</div>
+        </div>
+        <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+      <!-- Facebook -->
+      <a href="https://www.facebook.com/share/18Bn5eAQz3/" target="_blank" rel="noopener" class="link-card fb">
+        <div class="link-icon"><i class="fa-brands fa-facebook-f"></i></div>
+        <div class="link-info">
+          <div class="link-platform">Social</div>
+          <div class="link-label">Facebook</div>
+        </div>
+        <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+      <!-- Telegram -->
+      <a href="https://t.me/+201500015413" target="_blank" rel="noopener" class="link-card tg">
+        <div class="link-icon"><i class="fa-brands fa-telegram"></i></div>
+        <div class="link-info">
+          <div class="link-platform">Messaging</div>
+          <div class="link-label">Telegram</div>
+        </div>
+        <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+      <!-- TikTok -->
+      <a href="https://www.tiktok.com/@zba.ady?_r=1&_t=ZS-95PzxJUlpWz" target="_blank" rel="noopener" class="link-card tiktok">
+        <div class="link-icon"><i class="fa-brands fa-tiktok"></i></div>
+        <div class="link-info">
+          <div class="link-platform">Video</div>
+          <div class="link-label">TikTok</div>
+        </div>
+        <span class="link-arrow"><i class="fa-solid fa-arrow-right"></i></span>
+      </a>
+
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      © 2026 | Built by S T ᗩ R <span class="moon-pulse">☽</span> G ᗩ Z E R
+    </footer>
+
+  </main>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    STAR-LINK · SYSTEM ONLINE
+  </div>
+
+  <!-- Starfield Script -->
+  <script>
+    const canvas = document.getElementById('starfield');
+    const ctx    = canvas.getContext('2d');
+    let W, H, stars = [];
+
+    function resize() {
+      W = canvas.width  = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+    }
+
+    function initStars(count = 280) {
+      stars = [];
+      for (let i = 0; i < count; i++) {
+        stars.push({
+          x:    Math.random() * W,
+          y:    Math.random() * H,
+          r:    Math.random() * 1.4 + 0.2,
+          a:    Math.random(),
+          speed: Math.random() * 0.0006 + 0.0002,
+          phase: Math.random() * Math.PI * 2,
+          vx:   (Math.random() - 0.5) * 0.06,
+          vy:   (Math.random() - 0.5) * 0.06,
+        });
+      }
+    }
+
+    function drawStars(t) {
+      ctx.clearRect(0, 0, W, H);
+      for (const s of stars) {
+        const alpha = 0.35 + 0.65 * Math.abs(Math.sin(s.phase + t * s.speed * 1000));
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(200,220,255,${alpha * s.a})`;
+        ctx.fill();
+
+        // Subtle drift
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.x < 0) s.x = W;
+        if (s.x > W) s.x = 0;
+        if (s.y < 0) s.y = H;
+        if (s.y > H) s.y = 0;
+      }
+    }
+
+    // Occasional shooting star
+    let lastShoot = 0;
+    function maybeShootingStar(t) {
+      if (t - lastShoot < 4 + Math.random() * 6) return;
+      lastShoot = t;
+      const sx = Math.random() * W * 0.6;
+      const sy = Math.random() * H * 0.4;
+      const len = 120 + Math.random() * 120;
+      const angle = Math.PI / 6 + Math.random() * 0.4;
+      const ex = sx + Math.cos(angle) * len;
+      const ey = sy + Math.sin(angle) * len;
+      const grad = ctx.createLinearGradient(sx, sy, ex, ey);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(0.4, 'rgba(200,220,255,0.9)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+
+    let prev = 0;
+    function animate(now) {
+      const t = now / 1000;
+      drawStars(t);
+      if (t - prev > (3 + Math.random() * 5)) {
+        maybeShootingStar(t);
+        prev = t + 99;
+      }
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    initStars();
+    requestAnimationFrame(animate);
+    window.addEventListener('resize', () => { resize(); initStars(); });
+  </script>
+</body>
+</html>
